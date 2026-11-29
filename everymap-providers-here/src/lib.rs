@@ -20,6 +20,7 @@ pub const PROVIDER_DESCRIPTOR: ProviderDescriptor = ProviderDescriptor {
         ServedContract::Geocoding,
         ServedContract::Routing,
         ServedContract::Traffic,
+        ServedContract::RasterTiles,
         ServedContract::VectorTiles,
         ServedContract::Isoline,
         ServedContract::Matching,
@@ -52,6 +53,7 @@ pub use domain::positioning::{
     BluetoothBeacon, CellTower, Fallback, HerePositioner, HerePositioningOptions, PositionAltitude,
     PositionLocation, PositioningResponse, RadioType, WlanAccessPoint,
 };
+pub use domain::raster_tiles::HereRasterTileProvider;
 pub use domain::routing::{
     ConsumptionModel, DriverParams, EvParams, FuelParams, HereNotice, HerePlace, HereRoute,
     HereRouteAction, HereRouteApiResponse, HereRouteOptions, HereRouteSection, HereRouteSummary,

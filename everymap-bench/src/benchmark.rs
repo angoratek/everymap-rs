@@ -274,7 +274,11 @@ impl BenchProviders {
                     traffic: Some(Box::new(
                         everymap_providers_here::domain::traffic::HereTraffic::new(client.clone()),
                     )),
-                    raster_tile: None,
+                    raster_tile: Some(Box::new(
+                        everymap_providers_here::domain::raster_tiles::HereRasterTileProvider::new(
+                            client.clone(),
+                        ),
+                    )),
                     vector_tile: Some(Box::new(
                         everymap_providers_here::domain::tiling::HereTileProvider::new(
                             client.clone(),
@@ -1035,7 +1039,7 @@ mod tests {
         assert!(providers.route_matcher.is_some());
         assert!(providers.tour_planner.is_some());
         assert!(providers.traffic.is_some());
-        assert!(providers.raster_tile.is_none());
+        assert!(providers.raster_tile.is_some());
         assert!(providers.vector_tile.is_some());
         assert!(providers.positioner.is_some());
         assert!(providers.attributes.is_some());
