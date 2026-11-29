@@ -5,10 +5,60 @@
 //! build uses `FetchTransport`, which calls `window.fetch`. Both consume and
 //! produce the backend-neutral values from [`crate::http`].
 
-use crate::error::EveryMapResult;
+use crate::error::{EveryMapError, EveryMapResult};
 use crate::http::{HttpRequest, HttpResponse};
 use async_trait::async_trait;
 use std::sync::Arc;
+
+/// The largest response body either transport reads, in bytes.
+///
+/// Provider responses are map tiles, geocoding or routing payloads and error
+/// documents. The largest legitimate one is a vector tile or a raster image,
+/// which the providers serve well below this ceiling. A response that grows
+/// past it is refused rather than buffered, so a misconfigured endpoint or a
+/// hostile server cannot exhaust the process memory.
+pub(crate) const RESPONSE_BODY_MAXIMUM_BYTES: usize = 32 * 1024 * 1024;
+
+/// Accumulates a response body and refuses to grow past a byte ceiling.
+///
+/// Both transports feed their chunks through it, so the native streaming read
+/// and the browser stream enforce one rule.
+#[derive(Debug)]
+pub(crate) struct BoundedBody {
+    bytes: Vec<u8>,
+    maximum_bytes: usize,
+}
+
+impl BoundedBody {
+    /// Start an empty body bounded at `maximum_bytes`.
+    pub(crate) fn new(maximum_bytes: usize) -> Self {
+        Self {
+            bytes: Vec::new(),
+            maximum_bytes,
+        }
+    }
+
+    /// Append one chunk, or fail when the body would exceed the ceiling.
+    ///
+    /// A refused chunk does not enter the body, so the accumulator keeps the
+    /// bytes received before it.
+    pub(crate) fn extend_from_chunk(&mut self, chunk: &[u8]) -> EveryMapResult<()> {
+        let projected_length = self.bytes.len().saturating_add(chunk.len());
+        if projected_length > self.maximum_bytes {
+            return Err(EveryMapError::TransportError(format!(
+                "the response body exceeds the {}-byte limit",
+                self.maximum_bytes
+            )));
+        }
+        self.bytes.extend_from_slice(chunk);
+        Ok(())
+    }
+
+    /// The accumulated body.
+    pub(crate) fn into_bytes(self) -> Vec<u8> {
+        self.bytes
+    }
+}
 
 /// Header names the Fetch standard controls. A page cannot set them, and a
 /// browser that treats one as a custom header preflights the request — which
@@ -137,7 +187,7 @@ mod platform {
                 builder = builder.timeout(timeout);
             }
 
-            let response = builder
+            let mut response = builder
                 .send()
                 .await
                 .map_err(|error| EveryMapError::TransportError(redacted_request_failure(&error)))?;
@@ -152,13 +202,20 @@ mod platform {
                         .map(|value| (name.as_str().to_string(), value.to_string()))
                 })
                 .collect::<Vec<_>>();
-            let body = response
-                .bytes()
+            let mut body = BoundedBody::new(RESPONSE_BODY_MAXIMUM_BYTES);
+            while let Some(chunk) = response
+                .chunk()
                 .await
                 .map_err(|error| EveryMapError::TransportError(redacted_request_failure(&error)))?
-                .to_vec();
+            {
+                body.extend_from_chunk(&chunk)?;
+            }
 
-            Ok(HttpResponse::new(status, HttpHeaders::new(headers), body))
+            Ok(HttpResponse::new(
+                status,
+                HttpHeaders::new(headers),
+                body.into_bytes(),
+            ))
         }
     }
 
@@ -175,7 +232,9 @@ mod platform {
     use futures_channel::oneshot;
     use wasm_bindgen::{JsCast, JsValue};
     use wasm_bindgen_futures::{spawn_local, JsFuture};
-    use web_sys::{Headers, Request, RequestInit, RequestMode, Response};
+    use web_sys::{
+        Headers, ReadableStreamDefaultReader, Request, RequestInit, RequestMode, Response,
+    };
 
     /// `window.fetch`-backed transport for WebAssembly targets.
     pub struct FetchTransport;
@@ -281,12 +340,33 @@ mod platform {
         })?;
         let status = response.status();
         let headers = collect_headers(&response.headers())?;
-        let body_value = JsFuture::from(response.array_buffer().map_err(js_error)?)
-            .await
-            .map_err(js_error)?;
-        let body = js_sys::Uint8Array::new(&body_value).to_vec();
+        let mut body = BoundedBody::new(RESPONSE_BODY_MAXIMUM_BYTES);
+        if let Some(body_stream) = response.body() {
+            let reader: ReadableStreamDefaultReader = body_stream
+                .get_reader()
+                .dyn_into()
+                .map_err(|object| js_error(object.into()))?;
+            loop {
+                let read_result = JsFuture::from(reader.read()).await.map_err(js_error)?;
+                let done = js_sys::Reflect::get(&read_result, &JsValue::from_str("done"))
+                    .map_err(js_error)?
+                    .as_bool()
+                    .unwrap_or(false);
+                if done {
+                    break;
+                }
+                let value = js_sys::Reflect::get(&read_result, &JsValue::from_str("value"))
+                    .map_err(js_error)?;
+                let chunk: js_sys::Uint8Array = value.dyn_into().map_err(js_error)?;
+                body.extend_from_chunk(&chunk.to_vec())?;
+            }
+        }
 
-        Ok(HttpResponse::new(status, HttpHeaders::new(headers), body))
+        Ok(HttpResponse::new(
+            status,
+            HttpHeaders::new(headers),
+            body.into_bytes(),
+        ))
     }
 
     #[async_trait]
@@ -333,6 +413,39 @@ mod tests {
                 request.url_with_query().into_bytes(),
             ))
         }
+    }
+
+    #[test]
+    fn a_body_at_the_ceiling_is_kept() {
+        let mut body = BoundedBody::new(4);
+        body.extend_from_chunk(b"abcd").expect("the body fits");
+        assert_eq!(body.into_bytes(), b"abcd");
+    }
+
+    #[test]
+    fn a_chunk_past_the_ceiling_is_refused() {
+        let mut body = BoundedBody::new(4);
+        let error = body
+            .extend_from_chunk(b"abcde")
+            .expect_err("the body is over the ceiling");
+        assert!(matches!(error, EveryMapError::TransportError(_)));
+        assert!(
+            error.to_string().contains("4-byte limit"),
+            "the failure names the ceiling: {error}"
+        );
+    }
+
+    #[test]
+    fn chunks_accumulate_toward_the_ceiling() {
+        let mut body = BoundedBody::new(5);
+        body.extend_from_chunk(b"ab").expect("the first chunk fits");
+        assert!(
+            body.extend_from_chunk(b"cdef").is_err(),
+            "the second chunk crosses the ceiling"
+        );
+        body.extend_from_chunk(b"cde")
+            .expect("the refused chunk left no bytes behind");
+        assert_eq!(body.into_bytes(), b"abcde");
     }
 
     #[tokio::test]
