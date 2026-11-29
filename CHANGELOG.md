@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [0.6.0] — 2026-11-29
+
 ### Added
 - HERE's Raster Tile API v3 as `HereRasterTileProvider`
   (`RasterTileProvider`): the documented `{z}/{x}/{y}/{size}/{format}` tile
