@@ -126,6 +126,20 @@ impl OsrmRouter {
         Self::with_client(Arc::new(OsrmClient::keyless()), configuration)
     }
 
+    /// Builds a router whose client logs every request and response to stderr.
+    ///
+    /// # Parameters
+    /// - `configuration` — deployment base URL and user agent.
+    /// - `verbose` — whether each request attempt and its outcome is logged.
+    ///
+    /// # Returns
+    /// A router ready to calculate routes with verbose logging.
+    pub fn with_verbose(configuration: OsrmProviderConfiguration, verbose: bool) -> Self {
+        let mut client = OsrmClient::keyless();
+        client.set_verbose(verbose);
+        Self::with_client(Arc::new(client), configuration)
+    }
+
     /// Builds a router that publishes each attempt to `observer`.
     ///
     /// # Parameters

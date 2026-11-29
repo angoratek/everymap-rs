@@ -33,6 +33,7 @@ pub const PROVIDER_RADAR: &str = "radar";
 pub const PROVIDER_MAPQUEST: &str = "mapquest";
 pub const PROVIDER_PHOTON: &str = "photon";
 pub const PROVIDER_OSRM: &str = "osrm";
+pub const PROVIDER_VALHALLA: &str = "valhalla";
 pub const PROVIDER_URL_TEMPLATE_RASTER: &str = "url-template-raster";
 
 /// All supported provider names — useful for iteration.
@@ -197,6 +198,10 @@ pub const PHOTON_REVERSE_FIXTURE: &str =
 /// OSRM route payload recorded by the OSRM provider's contract tests.
 pub const OSRM_ROUTE_FIXTURE: &str = "everymap-providers-osrm/tests/fixtures/sacramento_route.json";
 
+/// Valhalla route payload recorded by the Valhalla provider's contract tests.
+pub const VALHALLA_ROUTE_FIXTURE: &str =
+    "everymap-providers-valhalla/tests/fixtures/route_sacramento.json";
+
 /// Raster tile payload recorded by the URL-template raster provider's tests.
 pub const RASTER_TILE_FIXTURE: &str =
     "everymap-providers-url-template-raster/tests/fixtures/sample_tile.png";
@@ -222,13 +227,31 @@ pub fn fixture_bytes(relative_path: &str) -> Vec<u8> {
         .unwrap_or_else(|error| panic!("cannot read fixture {}: {error}", path.display()))
 }
 
-/// Starts a loopback server that answers every request with one fixture.
+/// Prefix every verbose request log line carries on stderr.
+pub const VERBOSE_LINE_PREFIX: &str = "[VERBOSE]";
+
+/// HTTP method the GET-based fixtures are recorded for.
+pub const FIXTURE_METHOD_GET: &str = "GET";
+
+/// HTTP method a Valhalla deployment answers route requests with.
+pub const FIXTURE_METHOD_POST: &str = "POST";
+
+/// Starts a loopback server that answers every GET with one fixture.
 ///
 /// The CLI reaches it through a keyless provider's deployment-URL credential,
 /// so the default test run never opens an external socket.
 pub async fn fixture_server(relative_fixture: &str) -> MockServer {
+    fixture_server_for_method(FIXTURE_METHOD_GET, relative_fixture).await
+}
+
+/// Starts a loopback server that answers every request in `request_method`
+/// with one fixture.
+///
+/// The CLI reaches it through a keyless provider's deployment-URL credential,
+/// so the default test run never opens an external socket.
+pub async fn fixture_server_for_method(request_method: &str, relative_fixture: &str) -> MockServer {
     let server = MockServer::start().await;
-    Mock::given(method("GET"))
+    Mock::given(method(request_method))
         .respond_with(ResponseTemplate::new(200).set_body_bytes(fixture_bytes(relative_fixture)))
         .mount(&server)
         .await;

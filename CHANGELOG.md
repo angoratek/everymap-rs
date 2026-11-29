@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+### Fixed
+- `everymap-cli --verbose` now logs the keyless Photon, OSRM and Valhalla
+  requests. `ProviderRegistry::new_photon`, `new_osrm` and `new_valhalla` take
+  the same verbose flag as the credentialed constructors and pass it to
+  `set_verbose`, so the flag is no longer silently ignored.
+
 ### Changed
 - The CLI integration tests assert an exact exit code and failure reason,
   replay committed provider fixtures over loopback for the success paths, and
