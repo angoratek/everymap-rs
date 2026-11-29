@@ -164,6 +164,7 @@ async fn ordered_waypoints_send_one_to_value_per_stop_in_request_order() {
         .expect("the recorded route must project");
     server.verify().await;
     assert_eq!(response.routes.len(), 1);
+    assert_eq!(response.routes[0].geometry.points.len(), 45);
 }
 
 #[tokio::test]

@@ -184,6 +184,9 @@ async fn test_routing_with_alternatives() {
         .await
         .unwrap();
     assert_eq!(response.routes.len(), 2);
+    assert_eq!(response.routes[0].distance, 1500.0);
+    assert_eq!(response.routes[1].distance, 1600.0);
+    assert!(!response.routes[0].geometry.points.is_empty());
 }
 
 #[tokio::test]

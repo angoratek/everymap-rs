@@ -177,6 +177,7 @@ async fn ordered_waypoints_send_one_leg_per_pair_in_request_order() {
         .expect("the recorded route must decode");
     server.verify().await;
     assert_eq!(response.routes.len(), 1);
+    assert_eq!(response.routes[0].geometry.points.len(), 9);
 }
 
 #[tokio::test]

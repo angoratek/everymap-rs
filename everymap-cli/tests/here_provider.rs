@@ -4,8 +4,11 @@
 //! 1. **Structural** — validate arg parsing, API key handling, and unsupported
 //!    domain errors. No real API key needed; these always run.
 //! 2. **Live API** — hit the real HERE API and validate response content.
-//!    Set `EVERYMAP_HERE_API_KEY` (or `EVERYMAP_API_KEY`) to enable.
-//!    Without a key, live tests skip silently (return early).
+//!    Every live case is `#[ignore]`, so the default run never opens a socket.
+//!    Run one explicitly with a key: `EVERYMAP_HERE_API_KEY=... cargo test
+//!    -p everymap-cli --test here_provider -- --ignored`. Without a key an
+//!    explicitly run live case fails with the required-variable message
+//!    rather than passing silently.
 
 mod common;
 use common::*;
@@ -88,11 +91,10 @@ fn test_cli_flag_overrides_env() {
 // --- 11 supported HERE commands ---
 
 #[test]
+#[ignore = "requires EVERYMAP_HERE_API_KEY"]
 fn live_here_geocode() {
-    let api_key = match get_here_api_key() {
-        Some(key) => key,
-        None => return,
-    };
+    let api_key =
+        get_here_api_key().expect("set EVERYMAP_HERE_API_KEY to run this ignored live test");
 
     cli()
         .args(["--api-key", &api_key, "geocode", "Berlin"])
@@ -104,11 +106,10 @@ fn live_here_geocode() {
 }
 
 #[test]
+#[ignore = "requires EVERYMAP_HERE_API_KEY"]
 fn live_here_reverse_geocode() {
-    let api_key = match get_here_api_key() {
-        Some(key) => key,
-        None => return,
-    };
+    let api_key =
+        get_here_api_key().expect("set EVERYMAP_HERE_API_KEY to run this ignored live test");
 
     cli()
         .args([
@@ -127,11 +128,10 @@ fn live_here_reverse_geocode() {
 }
 
 #[test]
+#[ignore = "requires EVERYMAP_HERE_API_KEY"]
 fn live_here_route() {
-    let api_key = match get_here_api_key() {
-        Some(key) => key,
-        None => return,
-    };
+    let api_key =
+        get_here_api_key().expect("set EVERYMAP_HERE_API_KEY to run this ignored live test");
 
     cli()
         .args([
@@ -151,11 +151,10 @@ fn live_here_route() {
 }
 
 #[test]
+#[ignore = "requires EVERYMAP_HERE_API_KEY"]
 fn live_here_route_car() {
-    let api_key = match get_here_api_key() {
-        Some(key) => key,
-        None => return,
-    };
+    let api_key =
+        get_here_api_key().expect("set EVERYMAP_HERE_API_KEY to run this ignored live test");
 
     cli()
         .args([
@@ -176,11 +175,10 @@ fn live_here_route_car() {
 }
 
 #[test]
+#[ignore = "requires EVERYMAP_HERE_API_KEY"]
 fn live_here_route_pedestrian() {
-    let api_key = match get_here_api_key() {
-        Some(key) => key,
-        None => return,
-    };
+    let api_key =
+        get_here_api_key().expect("set EVERYMAP_HERE_API_KEY to run this ignored live test");
 
     cli()
         .args([
@@ -204,11 +202,10 @@ fn live_here_route_pedestrian() {
 const HERE_TRAFFIC_RADIUS_METRES: &str = "5000";
 
 #[test]
+#[ignore = "requires EVERYMAP_HERE_API_KEY"]
 fn live_here_traffic() {
-    let api_key = match get_here_api_key() {
-        Some(key) => key,
-        None => return,
-    };
+    let api_key =
+        get_here_api_key().expect("set EVERYMAP_HERE_API_KEY to run this ignored live test");
 
     cli()
         .args([
@@ -228,11 +225,10 @@ fn live_here_traffic() {
 }
 
 #[test]
+#[ignore = "requires EVERYMAP_HERE_API_KEY"]
 fn live_here_isoline() {
-    let api_key = match get_here_api_key() {
-        Some(key) => key,
-        None => return,
-    };
+    let api_key =
+        get_here_api_key().expect("set EVERYMAP_HERE_API_KEY to run this ignored live test");
 
     cli()
         .args([
@@ -250,11 +246,10 @@ fn live_here_isoline() {
 }
 
 #[test]
+#[ignore = "requires EVERYMAP_HERE_API_KEY"]
 fn live_here_match_route() {
-    let api_key = match get_here_api_key() {
-        Some(key) => key,
-        None => return,
-    };
+    let api_key =
+        get_here_api_key().expect("set EVERYMAP_HERE_API_KEY to run this ignored live test");
 
     // Use a dense trace along a real road for better matching.
     let trace = "52.5164,13.3777;52.5170,13.3900;52.5175,13.3950;52.5180,13.4000";
@@ -268,11 +263,10 @@ fn live_here_match_route() {
 }
 
 #[test]
+#[ignore = "requires EVERYMAP_HERE_API_KEY"]
 fn live_here_tour() {
-    let api_key = match get_here_api_key() {
-        Some(key) => key,
-        None => return,
-    };
+    let api_key =
+        get_here_api_key().expect("set EVERYMAP_HERE_API_KEY to run this ignored live test");
 
     cli()
         .args([
@@ -289,11 +283,10 @@ fn live_here_tour() {
 }
 
 #[test]
+#[ignore = "requires EVERYMAP_HERE_API_KEY"]
 fn live_here_tile() {
-    let api_key = match get_here_api_key() {
-        Some(key) => key,
-        None => return,
-    };
+    let api_key =
+        get_here_api_key().expect("set EVERYMAP_HERE_API_KEY to run this ignored live test");
 
     // HERE Vector Tile API v2 uses its own tiling scheme.
     // For Berlin at zoom 14: x=4494, y=2832.
@@ -324,11 +317,10 @@ fn live_here_tile() {
 }
 
 #[test]
+#[ignore = "requires EVERYMAP_HERE_API_KEY"]
 fn live_here_position() {
-    let api_key = match get_here_api_key() {
-        Some(key) => key,
-        None => return,
-    };
+    let api_key =
+        get_here_api_key().expect("set EVERYMAP_HERE_API_KEY to run this ignored live test");
 
     // Position with no observations may succeed (IP-based) or return an error
     // while still exiting 0 (CLI prints error to stderr but doesn't exit non-zero).
@@ -352,11 +344,10 @@ fn live_here_position() {
 }
 
 #[test]
+#[ignore = "requires EVERYMAP_HERE_API_KEY"]
 fn live_here_attributes() {
-    let api_key = match get_here_api_key() {
-        Some(key) => key,
-        None => return,
-    };
+    let api_key =
+        get_here_api_key().expect("set EVERYMAP_HERE_API_KEY to run this ignored live test");
 
     cli()
         .args([
@@ -373,11 +364,10 @@ fn live_here_attributes() {
 }
 
 #[test]
+#[ignore = "requires EVERYMAP_HERE_API_KEY"]
 fn live_here_map_image() {
-    let api_key = match get_here_api_key() {
-        Some(key) => key,
-        None => return,
-    };
+    let api_key =
+        get_here_api_key().expect("set EVERYMAP_HERE_API_KEY to run this ignored live test");
 
     let tmp = std::env::temp_dir().join("everymap_test_image.png");
     let tmp_str = tmp.to_str().unwrap();
@@ -412,11 +402,10 @@ fn live_here_map_image() {
 // --- Output format variations with real data ---
 
 #[test]
+#[ignore = "requires EVERYMAP_HERE_API_KEY"]
 fn live_here_geocode_pretty() {
-    let api_key = match get_here_api_key() {
-        Some(key) => key,
-        None => return,
-    };
+    let api_key =
+        get_here_api_key().expect("set EVERYMAP_HERE_API_KEY to run this ignored live test");
 
     cli()
         .args([
@@ -434,11 +423,10 @@ fn live_here_geocode_pretty() {
 }
 
 #[test]
+#[ignore = "requires EVERYMAP_HERE_API_KEY"]
 fn live_here_geocode_summary() {
-    let api_key = match get_here_api_key() {
-        Some(key) => key,
-        None => return,
-    };
+    let api_key =
+        get_here_api_key().expect("set EVERYMAP_HERE_API_KEY to run this ignored live test");
 
     cli()
         .args([
@@ -456,11 +444,10 @@ fn live_here_geocode_summary() {
 }
 
 #[test]
+#[ignore = "requires EVERYMAP_HERE_API_KEY"]
 fn live_here_route_summary() {
-    let api_key = match get_here_api_key() {
-        Some(key) => key,
-        None => return,
-    };
+    let api_key =
+        get_here_api_key().expect("set EVERYMAP_HERE_API_KEY to run this ignored live test");
 
     cli()
         .args([
@@ -481,11 +468,10 @@ fn live_here_route_summary() {
 }
 
 #[test]
+#[ignore = "requires EVERYMAP_HERE_API_KEY"]
 fn live_here_traffic_summary() {
-    let api_key = match get_here_api_key() {
-        Some(key) => key,
-        None => return,
-    };
+    let api_key =
+        get_here_api_key().expect("set EVERYMAP_HERE_API_KEY to run this ignored live test");
 
     cli()
         .args([
@@ -507,11 +493,10 @@ fn live_here_traffic_summary() {
 }
 
 #[test]
+#[ignore = "requires EVERYMAP_HERE_API_KEY"]
 fn live_here_isoline_summary() {
-    let api_key = match get_here_api_key() {
-        Some(key) => key,
-        None => return,
-    };
+    let api_key =
+        get_here_api_key().expect("set EVERYMAP_HERE_API_KEY to run this ignored live test");
 
     cli()
         .args([
@@ -533,11 +518,10 @@ fn live_here_isoline_summary() {
 // --- Verbose flag with real data ---
 
 #[test]
+#[ignore = "requires EVERYMAP_HERE_API_KEY"]
 fn live_here_verbose_geocode() {
-    let api_key = match get_here_api_key() {
-        Some(key) => key,
-        None => return,
-    };
+    let api_key =
+        get_here_api_key().expect("set EVERYMAP_HERE_API_KEY to run this ignored live test");
 
     cli()
         .args(["--api-key", &api_key, "--verbose", "geocode", "Berlin"])
@@ -548,11 +532,10 @@ fn live_here_verbose_geocode() {
 }
 
 #[test]
+#[ignore = "requires EVERYMAP_HERE_API_KEY"]
 fn live_here_verbose_route() {
-    let api_key = match get_here_api_key() {
-        Some(key) => key,
-        None => return,
-    };
+    let api_key =
+        get_here_api_key().expect("set EVERYMAP_HERE_API_KEY to run this ignored live test");
 
     cli()
         .args([

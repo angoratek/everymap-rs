@@ -122,6 +122,8 @@ async fn test_routing_with_avoid_tolls_and_ferries() {
         .await
         .unwrap();
     assert_eq!(response.routes.len(), 1);
+    assert_eq!(response.routes[0].distance, 1_000_000.0);
+    assert_eq!(response.routes[0].geometry.points.len(), 2);
 }
 
 #[tokio::test]
@@ -175,6 +177,8 @@ async fn test_routing_with_bus_transport_mode() {
         .await
         .unwrap();
     assert_eq!(response.routes.len(), 1);
+    assert_eq!(response.routes[0].distance, 950_000.0);
+    assert_eq!(response.routes[0].geometry.points.len(), 2);
 }
 
 #[test]
