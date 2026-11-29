@@ -3,8 +3,21 @@ name: CI
 on:
   push:
     branches: [main]
+    # Documentation-only changes cannot affect a Rust job: skip the run
+    # rather than pay clippy, both wasm compiles, nextest, the release builds,
+    # the CLI validation and the browser suite for a README edit.
+    paths-ignore:
+      - "docs/**"
+      - "**/*.md"
+      - "CHANGELOG.md"
+      - "LICENSE-*"
   pull_request:
     branches: [main]
+    paths-ignore:
+      - "docs/**"
+      - "**/*.md"
+      - "CHANGELOG.md"
+      - "LICENSE-*"
 
 concurrency:
   # A newer push supersedes the run it replaced. A pull request and a push to
