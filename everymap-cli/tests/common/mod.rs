@@ -10,6 +10,9 @@
 #![allow(dead_code)]
 
 use assert_cmd::Command;
+use std::path::PathBuf;
+use wiremock::matchers::method;
+use wiremock::{Mock, MockServer, ResponseTemplate};
 
 // ============================================================
 // API keys
@@ -27,6 +30,10 @@ pub const PROVIDER_GOOGLE: &str = "google";
 pub const PROVIDER_TOMTOM: &str = "tomtom";
 pub const PROVIDER_MAPBOX: &str = "mapbox";
 pub const PROVIDER_RADAR: &str = "radar";
+pub const PROVIDER_MAPQUEST: &str = "mapquest";
+pub const PROVIDER_PHOTON: &str = "photon";
+pub const PROVIDER_OSRM: &str = "osrm";
+pub const PROVIDER_URL_TEMPLATE_RASTER: &str = "url-template-raster";
 
 /// All supported provider names — useful for iteration.
 pub const ALL_PROVIDERS: &[&str] = &[
@@ -171,4 +178,72 @@ pub const ERR_API_KEY_REQUIRED: &str = "API key required";
 /// Build the "provider does not support domain" error string.
 pub fn unsupported_domain_msg(provider: &str, domain: &str) -> String {
     format!("{} does not support {}", provider, domain)
+}
+
+// ============================================================
+// Committed fixtures and in-process servers
+// ============================================================
+
+/// Photon forward-search payload recorded by the Photon provider's contract
+/// tests. The CLI tests replay the same committed document over a loopback
+/// server, so the payload's provenance stays with the provider crate.
+pub const PHOTON_SEARCH_FIXTURE: &str =
+    "everymap-providers-photon/tests/fixtures/search_sacramento.json";
+
+/// Photon reverse-geocode payload, from the same recorded set.
+pub const PHOTON_REVERSE_FIXTURE: &str =
+    "everymap-providers-photon/tests/fixtures/reverse_sacramento.json";
+
+/// OSRM route payload recorded by the OSRM provider's contract tests.
+pub const OSRM_ROUTE_FIXTURE: &str = "everymap-providers-osrm/tests/fixtures/sacramento_route.json";
+
+/// Raster tile payload recorded by the URL-template raster provider's tests.
+pub const RASTER_TILE_FIXTURE: &str =
+    "everymap-providers-url-template-raster/tests/fixtures/sample_tile.png";
+
+/// The latitude every recorded fixture decodes to.
+pub const FIXTURE_LATITUDE: &str = "38.579";
+
+/// The longitude every recorded fixture decodes to.
+pub const FIXTURE_LONGITUDE: &str = "-121.493";
+
+/// The point count in the recorded OSRM route geometry.
+pub const OSRM_ROUTE_POINT_COUNT: usize = 9;
+
+/// The recorded OSRM route distance in metres.
+pub const OSRM_ROUTE_DISTANCE_METRES: f64 = 1302.3;
+
+/// Reads one fixture committed under another workspace crate's `tests/fixtures`.
+pub fn fixture_bytes(relative_path: &str) -> Vec<u8> {
+    let path = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+        .join("..")
+        .join(relative_path);
+    std::fs::read(&path)
+        .unwrap_or_else(|error| panic!("cannot read fixture {}: {error}", path.display()))
+}
+
+/// Starts a loopback server that answers every request with one fixture.
+///
+/// The CLI reaches it through a keyless provider's deployment-URL credential,
+/// so the default test run never opens an external socket.
+pub async fn fixture_server(relative_fixture: &str) -> MockServer {
+    let server = MockServer::start().await;
+    Mock::given(method("GET"))
+        .respond_with(ResponseTemplate::new(200).set_body_bytes(fixture_bytes(relative_fixture)))
+        .mount(&server)
+        .await;
+    server
+}
+
+/// Builds a CLI command for a keyless provider whose credential slot carries
+/// the loopback server's base URL.
+pub fn cli_for_deployment_url(provider: &str, base_url: &str) -> Command {
+    let mut cmd = cli();
+    cmd.args(["--provider", provider, "--api-key", base_url]);
+    cmd
+}
+
+/// Returns a unique path for a command that writes an output file.
+pub fn temporary_output_path(file_name: &str) -> PathBuf {
+    std::env::temp_dir().join(format!("everymap-cli-{}-{file_name}", std::process::id()))
 }

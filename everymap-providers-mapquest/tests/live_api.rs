@@ -1,9 +1,10 @@
 //! Live integration tests for the MapQuest provider.
 //!
 //! These tests call the public MapQuest platform and require a consumer key.
-//! Set `EVERYMAP_MAPQUEST_API_KEY` to run them; when the variable is unset or
-//! empty every test returns early, so the default `cargo test` run stays
-//! offline and deterministic.
+//! Every case is `#[ignore]`, so the default `cargo test` run never opens a
+//! socket. Run one explicitly with `EVERYMAP_MAPQUEST_API_KEY` set and
+//! `--ignored`; without the variable an explicitly run case fails rather than
+//! passing silently.
 //!
 //! The fixture-driven contract tests in this directory cover the wire format;
 //! this file checks that the same projections hold against the live services.
@@ -41,25 +42,24 @@ const BOULDER: Coordinate = Coordinate {
     lng: -105.2705,
 };
 
-/// Builds a client from the environment, or `None` when no key is configured.
-fn client_from_environment() -> Option<Arc<MapQuestClient>> {
-    let api_key = std::env::var(API_KEY_ENVIRONMENT_VARIABLE).unwrap_or_default();
-    if api_key.trim().is_empty() {
-        return None;
-    }
-    Some(Arc::new(MapQuestClient::new(
-        MapQuestProviderConfiguration {
-            api_key,
-            ..Default::default()
-        },
-    )))
+/// Builds the client an explicitly run live case requires.
+///
+/// Every case in this file is `#[ignore]`, so the default `cargo test` run
+/// never reaches this function. Running the file with `--ignored` without the
+/// variable fails the case instead of passing silently.
+fn client_from_environment() -> Arc<MapQuestClient> {
+    let api_key = std::env::var(API_KEY_ENVIRONMENT_VARIABLE)
+        .expect("set EVERYMAP_MAPQUEST_API_KEY to run this ignored live test");
+    Arc::new(MapQuestClient::new(MapQuestProviderConfiguration {
+        api_key,
+        ..Default::default()
+    }))
 }
 
 #[tokio::test]
+#[ignore = "requires EVERYMAP_MAPQUEST_API_KEY"]
 async fn live_geocode_denver() {
-    let Some(client) = client_from_environment() else {
-        return;
-    };
+    let client = client_from_environment();
     let response = MapQuestGeocoder::new(client)
         .geocode("Denver, CO", &GeocodeOptions::default())
         .await
@@ -77,10 +77,9 @@ async fn live_geocode_denver() {
 }
 
 #[tokio::test]
+#[ignore = "requires EVERYMAP_MAPQUEST_API_KEY"]
 async fn live_reverse_geocode_denver() {
-    let Some(client) = client_from_environment() else {
-        return;
-    };
+    let client = client_from_environment();
     let response = MapQuestGeocoder::new(client)
         .reverse_geocode(&DENVER, &ReverseGeocodeOptions::default())
         .await
@@ -92,10 +91,9 @@ async fn live_reverse_geocode_denver() {
 }
 
 #[tokio::test]
+#[ignore = "requires EVERYMAP_MAPQUEST_API_KEY"]
 async fn live_route_denver_to_boulder() {
-    let Some(client) = client_from_environment() else {
-        return;
-    };
+    let client = client_from_environment();
     let response = MapQuestRouter::new(client)
         .calculate_route(
             &DENVER,
@@ -120,10 +118,9 @@ async fn live_route_denver_to_boulder() {
 }
 
 #[tokio::test]
+#[ignore = "requires EVERYMAP_MAPQUEST_API_KEY"]
 async fn live_distance_matrix_two_locations() {
-    let Some(client) = client_from_environment() else {
-        return;
-    };
+    let client = client_from_environment();
     let response = MapQuestDistanceMatrix::new(client)
         .distance_matrix(
             &[DENVER],
@@ -152,10 +149,9 @@ async fn live_distance_matrix_two_locations() {
 }
 
 #[tokio::test]
+#[ignore = "requires EVERYMAP_MAPQUEST_API_KEY"]
 async fn live_autocomplete_partial_query() {
-    let Some(client) = client_from_environment() else {
-        return;
-    };
+    let client = client_from_environment();
     let response = MapQuestAutocompleteProvider::new(client)
         .autocomplete(
             "Denver",
@@ -173,10 +169,9 @@ async fn live_autocomplete_partial_query() {
 }
 
 #[tokio::test]
+#[ignore = "requires EVERYMAP_MAPQUEST_API_KEY"]
 async fn live_place_search_coffee_in_denver() {
-    let Some(client) = client_from_environment() else {
-        return;
-    };
+    let client = client_from_environment();
     let response = MapQuestPlaceSearchProvider::new(client)
         .search_places(
             "coffee",
@@ -194,10 +189,9 @@ async fn live_place_search_coffee_in_denver() {
 }
 
 #[tokio::test]
+#[ignore = "requires EVERYMAP_MAPQUEST_API_KEY"]
 async fn live_traffic_around_denver() {
-    let Some(client) = client_from_environment() else {
-        return;
-    };
+    let client = client_from_environment();
     let response = MapQuestTrafficProvider::new(client)
         .get_traffic(
             &DENVER,
@@ -215,10 +209,9 @@ async fn live_traffic_around_denver() {
 }
 
 #[tokio::test]
+#[ignore = "requires EVERYMAP_MAPQUEST_API_KEY"]
 async fn live_raster_tile_denver() {
-    let Some(client) = client_from_environment() else {
-        return;
-    };
+    let client = client_from_environment();
     let tile = MapQuestRasterTileProvider::new(client)
         .fetch_raster_tile(&RasterTileRequest::new(
             3_413,

@@ -185,6 +185,9 @@ async fn default_waypoint_method_delegates_a_two_endpoint_request() {
 
     assert_eq!(*router.calls.lock().unwrap(), 1);
     assert_eq!(response.routes.len(), 1);
+    let route = &response.routes[0];
+    assert_eq!(route.geometry.points, vec![start, end]);
+    assert_eq!(route.distance, start.lat.abs() + end.lat.abs());
 }
 
 #[tokio::test]

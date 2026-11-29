@@ -151,6 +151,10 @@ mod tests {
             .expect("Google routing failed");
 
         assert!(!response.routes.is_empty());
+        assert!(
+            response.routes[0].distance > 0.0,
+            "a live route reports a positive distance"
+        );
     }
 
     // --- TomTom Integration Tests ---
@@ -192,6 +196,10 @@ mod tests {
             .expect("TomTom routing failed");
 
         assert!(!response.routes.is_empty());
+        assert!(
+            response.routes[0].distance > 0.0,
+            "a live route reports a positive distance"
+        );
     }
 
     // --- MapBox Integration Tests ---
@@ -233,5 +241,9 @@ mod tests {
             .expect("MapBox routing failed");
 
         assert!(!response.routes.is_empty());
+        assert!(
+            response.routes[0].distance > 0.0,
+            "a live route reports a positive distance"
+        );
     }
 }

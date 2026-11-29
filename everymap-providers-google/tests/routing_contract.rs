@@ -250,6 +250,7 @@ async fn test_routing_with_avoid_tolls() {
         .await
         .unwrap();
     assert_eq!(result.routes.len(), 1);
+    assert_eq!(result.routes[0].geometry.points.len(), 3);
 }
 
 #[tokio::test]
@@ -278,6 +279,7 @@ async fn test_routing_with_departure_time() {
         .await
         .unwrap();
     assert_eq!(result.routes.len(), 1);
+    assert_eq!(result.routes[0].geometry.points.len(), 3);
 }
 
 #[tokio::test]
@@ -306,6 +308,7 @@ async fn test_routing_with_arrival_time() {
         .await
         .unwrap();
     assert_eq!(result.routes.len(), 1);
+    assert_eq!(result.routes[0].geometry.points.len(), 3);
 }
 
 #[tokio::test]
@@ -336,6 +339,7 @@ async fn test_routing_with_alternatives_and_language() {
         .await
         .unwrap();
     assert_eq!(result.routes.len(), 1);
+    assert_eq!(result.routes[0].geometry.points.len(), 3);
 }
 
 #[tokio::test]
@@ -370,6 +374,7 @@ async fn test_routing_with_provider_extra_waypoints() {
         .await
         .unwrap();
     assert_eq!(result.routes.len(), 1);
+    assert_eq!(result.routes[0].geometry.points.len(), 3);
 }
 
 #[test]

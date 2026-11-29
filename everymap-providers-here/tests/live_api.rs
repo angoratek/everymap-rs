@@ -33,9 +33,14 @@ use everymap_providers_here::domain::tour::{
 use everymap_providers_here::domain::traffic::HereTraffic;
 use std::sync::Arc;
 
-/// Helper to get the API key from the environment. Returns empty string if not set.
+/// Reads the API key an explicitly run live case requires.
+///
+/// Every case in this file is `#[ignore]`, so the default `cargo test` run
+/// never reaches this function. Running the file with `--ignored` without the
+/// variable fails the case instead of passing silently.
 fn get_api_key() -> String {
-    std::env::var("EVERYMAP_HERE_API_KEY").unwrap_or_default()
+    std::env::var("EVERYMAP_HERE_API_KEY")
+        .expect("set EVERYMAP_HERE_API_KEY to run this ignored live test")
 }
 
 /// Helper to create a HereClient with the API key.
@@ -52,11 +57,9 @@ fn make_client(api_key: &str) -> Arc<HereClient> {
 // ---------------------------------------------------------------------------
 
 #[tokio::test]
+#[ignore = "requires EVERYMAP_HERE_API_KEY"]
 async fn live_geocode_berlin() {
     let api_key = get_api_key();
-    if api_key.is_empty() {
-        return;
-    }
 
     let client = make_client(&api_key);
     let geocoder = HereGeocoder::new(client);
@@ -95,11 +98,9 @@ async fn live_geocode_berlin() {
 }
 
 #[tokio::test]
+#[ignore = "requires EVERYMAP_HERE_API_KEY"]
 async fn live_reverse_geocode_berlin() {
     let api_key = get_api_key();
-    if api_key.is_empty() {
-        return;
-    }
 
     let client = make_client(&api_key);
     let geocoder = HereGeocoder::new(client);
@@ -134,11 +135,9 @@ async fn live_reverse_geocode_berlin() {
 // ---------------------------------------------------------------------------
 
 #[tokio::test]
+#[ignore = "requires EVERYMAP_HERE_API_KEY"]
 async fn live_route_berlin_to_munich() {
     let api_key = get_api_key();
-    if api_key.is_empty() {
-        return;
-    }
 
     let client = make_client(&api_key);
     let router = HereRouter::new(client);
@@ -195,11 +194,9 @@ async fn live_route_berlin_to_munich() {
 // ---------------------------------------------------------------------------
 
 #[tokio::test]
+#[ignore = "requires EVERYMAP_HERE_API_KEY"]
 async fn live_isoline_berlin_5km() {
     let api_key = get_api_key();
-    if api_key.is_empty() {
-        return;
-    }
 
     let client = make_client(&api_key);
     let isoline_provider = HereIsoline::new(client);
@@ -244,11 +241,9 @@ async fn live_isoline_berlin_5km() {
 // ---------------------------------------------------------------------------
 
 #[tokio::test]
+#[ignore = "requires EVERYMAP_HERE_API_KEY"]
 async fn live_matching_gps_trace() {
     let api_key = get_api_key();
-    if api_key.is_empty() {
-        return;
-    }
 
     let client = make_client(&api_key);
     let matcher = HereRouteMatcher::new(client);
@@ -294,11 +289,9 @@ async fn live_matching_gps_trace() {
 // ---------------------------------------------------------------------------
 
 #[tokio::test]
+#[ignore = "requires EVERYMAP_HERE_API_KEY"]
 async fn live_traffic_berlin() {
     let api_key = get_api_key();
-    if api_key.is_empty() {
-        return;
-    }
 
     let client = make_client(&api_key);
     let traffic = HereTraffic::new(client);
@@ -336,11 +329,9 @@ async fn live_traffic_berlin() {
 // ---------------------------------------------------------------------------
 
 #[tokio::test]
+#[ignore = "requires EVERYMAP_HERE_API_KEY"]
 async fn live_positioning_empty_observations() {
     let api_key = get_api_key();
-    if api_key.is_empty() {
-        return;
-    }
 
     let client = make_client(&api_key);
     let positioner = HerePositioner::new(client);
@@ -375,11 +366,9 @@ async fn live_positioning_empty_observations() {
 // ---------------------------------------------------------------------------
 
 #[tokio::test]
+#[ignore = "requires EVERYMAP_HERE_API_KEY"]
 async fn live_tour_3_stops_berlin() {
     let api_key = get_api_key();
-    if api_key.is_empty() {
-        return;
-    }
 
     let client = make_client(&api_key);
     let planner = HereTourPlanner::new(client);
@@ -493,11 +482,9 @@ async fn live_tour_3_stops_berlin() {
 // ---------------------------------------------------------------------------
 
 #[tokio::test]
+#[ignore = "requires EVERYMAP_HERE_API_KEY"]
 async fn live_vector_tiling_zoom14_berlin() {
     let api_key = get_api_key();
-    if api_key.is_empty() {
-        return;
-    }
 
     let client = make_client(&api_key);
     let provider = HereTileProvider::new(client);
@@ -528,11 +515,9 @@ async fn live_vector_tiling_zoom14_berlin() {
 // ---------------------------------------------------------------------------
 
 #[tokio::test]
+#[ignore = "requires EVERYMAP_HERE_API_KEY"]
 async fn live_attributes_roads_berlin() {
     let api_key = get_api_key();
-    if api_key.is_empty() {
-        return;
-    }
 
     let client = make_client(&api_key);
     let provider = HereAttributeProvider::new(client);
@@ -586,11 +571,9 @@ async fn live_attributes_roads_berlin() {
 // ---------------------------------------------------------------------------
 
 #[tokio::test]
+#[ignore = "requires EVERYMAP_HERE_API_KEY"]
 async fn live_imaging_static_map_berlin() {
     let api_key = get_api_key();
-    if api_key.is_empty() {
-        return;
-    }
 
     let client = make_client(&api_key);
     let provider = HereMapImageProvider::new(client);
