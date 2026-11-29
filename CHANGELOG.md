@@ -3,6 +3,13 @@
 ## [Unreleased]
 
 ### Changed
+- CI skips its run for documentation-only changes (`docs/**`, any markdown
+  file, `CHANGELOG.md`, license files): a README edit no longer pays clippy,
+  the wasm build and its clippy pass, the full test suite, the three release
+  builds, the CLI validation and the browser suite.
+
+
+### Changed
 - Every workflow job carries `timeout-minutes`, so a hung browser download, test
   run or publish fails in minutes instead of holding a runner for the
   six-hour default and blocking its concurrency group.
