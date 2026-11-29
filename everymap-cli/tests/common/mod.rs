@@ -35,14 +35,21 @@ pub const PROVIDER_PHOTON: &str = "photon";
 pub const PROVIDER_OSRM: &str = "osrm";
 pub const PROVIDER_VALHALLA: &str = "valhalla";
 pub const PROVIDER_URL_TEMPLATE_RASTER: &str = "url-template-raster";
+pub const PROVIDER_URL_TEMPLATE_VECTOR: &str = "url-template-vector";
 
-/// All supported provider names — useful for iteration.
+/// All supported provider names, in registry order.
 pub const ALL_PROVIDERS: &[&str] = &[
     PROVIDER_HERE,
     PROVIDER_GOOGLE,
     PROVIDER_TOMTOM,
     PROVIDER_MAPBOX,
     PROVIDER_RADAR,
+    PROVIDER_MAPQUEST,
+    PROVIDER_PHOTON,
+    PROVIDER_OSRM,
+    PROVIDER_VALHALLA,
+    PROVIDER_URL_TEMPLATE_RASTER,
+    PROVIDER_URL_TEMPLATE_VECTOR,
 ];
 
 // ============================================================

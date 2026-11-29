@@ -78,7 +78,7 @@ EveryMap-RS is a modular Rust geospatial API wrapper with provider abstraction. 
 ## Build & Test Commands
 The full local gate before a commit: `cargo fmt --all -- --check`, `cargo clippy --all-targets --all-features -- -D warnings`, `cargo test --workspace`, the browser-closure clippy below, `scripts/generate-readmes.sh --check`, `scripts/check-provider-transport-isolation.sh`, `scripts/check-open-source-hygiene.sh` and `scripts/validate-cli.sh --quiet`.
 - `cargo clippy -p everymap-core -p everymap-providers-here -p everymap-providers-google -p everymap-providers-tomtom -p everymap-providers-mapbox -p everymap-providers-radar -p everymap-providers-mapquest -p everymap-providers-photon -p everymap-providers-osrm -p everymap-providers-valhalla -p everymap-providers-url-template-raster -p everymap-providers-url-template-vector --target wasm32-unknown-unknown --lib -- -D warnings` — the browser closure; keep it in step with the crate list in `.github/workflows/ci.yml`
-- `cargo test --workspace` prints the current test count; never copy that number into a document. Six live-service tests stay ignored without a key.
+- `cargo test --workspace` prints the current test count; never copy that number into a document. Live-service tests stay ignored without a key.
 - `cargo run -p everymap-cli -- --help` — run CLI
 - See [TESTING.md](TESTING.md) for live API smoke testing, contract-test patterns and API compatibility notes
 

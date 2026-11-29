@@ -49,6 +49,8 @@ const BOULDER: Coordinate = Coordinate {
 /// variable fails the case instead of passing silently.
 fn client_from_environment() -> Arc<MapQuestClient> {
     let api_key = std::env::var(API_KEY_ENVIRONMENT_VARIABLE)
+        .ok()
+        .filter(|key| !key.is_empty())
         .expect("set EVERYMAP_MAPQUEST_API_KEY to run this ignored live test");
     Arc::new(MapQuestClient::new(MapQuestProviderConfiguration {
         api_key,
