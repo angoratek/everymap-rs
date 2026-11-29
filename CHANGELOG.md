@@ -3,6 +3,13 @@
 ## [Unreleased]
 
 ### Fixed
+- Response bodies are bounded at 32 MiB in both transports. The native read
+  streams the `reqwest` body into a bounded buffer instead of collecting it
+  whole, and the browser read streams the fetch body through a
+  `ReadableStream` reader; a body that grows past the ceiling fails as a
+  transport error with the bytes received so far left in the buffer. A
+  misconfigured endpoint or a hostile server can no longer exhaust the process
+  memory by answering with an unbounded body.
 - `url` is at 2.5.9, which fixes RUSTSEC-2026-0592, a stack overflow in
   `Url::origin()` on nested `blob:` URLs. The advisory published after the
   0.5.0 release commit and turned the `audit` job red on `main` and on every
