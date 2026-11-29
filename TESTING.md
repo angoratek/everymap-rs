@@ -156,11 +156,11 @@ cargo test -p everymap-core --features integration -- --ignored
 
 #### HERE Live Tests
 
-Located in `everymap-providers-here/tests/live_api.rs`. Silently skip if `EVERYMAP_HERE_API_KEY` is not set.
+Located in `everymap-providers-here/tests/live_api.rs`. Every case is `#[ignore]`, so the default run never reaches the network. Run them with `--ignored` and `EVERYMAP_HERE_API_KEY` set; an explicitly run case without the variable fails rather than passing silently.
 
 #### MapQuest Live Tests
 
-Located in `everymap-providers-mapquest/tests/live_api.rs` and covering geocoding, reverse geocoding, routing, the distance matrix, autocomplete, settled place search, traffic and raster tiles. They silently skip if `EVERYMAP_MAPQUEST_API_KEY` is not set; the crate's contract tests replay committed fixtures and never read it.
+Located in `everymap-providers-mapquest/tests/live_api.rs` and covering geocoding, reverse geocoding, routing, the distance matrix, autocomplete, settled place search, traffic and raster tiles. Every case is `#[ignore]` and requires `EVERYMAP_MAPQUEST_API_KEY` when run with `--ignored`; the crate's contract tests replay committed fixtures and never read it.
 
 #### CLI Smoke Testing
 

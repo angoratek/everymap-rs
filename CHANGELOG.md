@@ -3,6 +3,13 @@
 ## [Unreleased]
 
 ### Changed
+- The CLI integration tests assert an exact exit code and failure reason,
+  replay committed provider fixtures over loopback for the success paths, and
+  the provider `live_*` suites are `#[ignore]` behind a required key, so the
+  default `cargo test` run never opens an external socket. Route contract tests
+  also assert recorded geometry rather than only that a route came back.
+
+### Changed
 - CI skips its run for documentation-only changes (`docs/**`, any markdown
   file, `CHANGELOG.md`, license files): a README edit no longer pays clippy,
   the wasm build and its clippy pass, the full test suite, the three release
