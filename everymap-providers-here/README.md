@@ -12,7 +12,7 @@ Contracts: geocoding and reverse geocoding, settled place search, type-ahead com
 
 # everymap-providers-here
 
-[HERE Technologies](https://www.here.com) provider for [EveryMap-RS](https://github.com/angoratek/everymap-rs) — the most complete implementation, serving ten of the sixteen contracts.
+[HERE Technologies](https://www.here.com) provider for [EveryMap-RS](https://github.com/angoratek/everymap-rs) — the most complete implementation, serving eleven of the sixteen contracts.
 
 ## Contracts
 
@@ -21,6 +21,7 @@ Contracts: geocoding and reverse geocoding, settled place search, type-ahead com
 | Geocoding | `Geocoder` | `HereGeocoder` |
 | Routing | `Router` | `HereRouter` ¹ |
 | Traffic | `TrafficProvider` | `HereTraffic` |
+| Raster tiles | `RasterTileProvider` | `HereRasterTileProvider` |
 | Vector tiles | `VectorTileProvider` | `HereTileProvider` |
 | Isoline | `IsolineProvider` | `HereIsoline` |
 | Matching | `RouteMatcher` | `HereRouteMatcher` |
@@ -29,7 +30,7 @@ Contracts: geocoding and reverse geocoding, settled place search, type-ahead com
 | Attributes | `AttributeProvider` | `HereAttributeProvider` |
 | Imaging | `MapImageProvider` | `HereMapImageProvider` |
 
-Not served: place search, type-ahead, distance matrix, raster tiles, elevation and offline routing. Those calls return `EveryMapError::UnsupportedDomain`.
+Not served: place search, type-ahead, distance matrix, elevation and offline routing. Those calls return `EveryMapError::UnsupportedDomain`.
 
 ¹ Routes two endpoints. A request with more waypoints is refused with `EveryMapError::UnsupportedDomain` rather than silently dropping the stops.
 
@@ -71,3 +72,5 @@ Every contract HERE serves has an implementation, and each domain module carries
 Extension traits expose HERE-only capabilities beyond the core traits: `HereGeocoderExt` (rich Search API discovery, e.g. `discover()`), `HereTrafficExt`, `HerePositionerExt`, `HereTourPlannerExt`, and `HereAttributeExt`.
 
 HERE serves MVT vector tiles through `VectorTileProvider`, requesting the Vector Tile API's `omv` output between zoom 0 and 17; another layer is one call away through `fetch_vector_tile_in_layer`. See the [root README](https://github.com/angoratek/everymap-rs#cli-usage) for the Berlin z14 example coordinates.
+
+HERE serves raster imagery through `RasterTileProvider`, requesting the Raster Tile API's `{z}/{x}/{y}/{size}/{format}` tiles between zoom 0 and 20. `Standard` resolution selects the 256-pixel tile and `Retina` the 512-pixel tile; `Png` and `Jpeg` select the matching encoding, and every returned tile echoes the requested format and resolution.

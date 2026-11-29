@@ -60,7 +60,7 @@ trait.
 | Routing | `Router` | ✅¹ | ✅¹ | ✅¹ | ✅¹ | ✅¹ | ✅ | — | ✅ | ✅ | — | — |
 | Distance matrix | `DistanceMatrixProvider` | — | — | — | — | — | ✅ | — | — | — | — | — |
 | Traffic | `TrafficProvider` | ✅ | — | ✅ | — | — | ✅ | — | — | — | — | — |
-| Raster tiles | `RasterTileProvider` | — | — | ✅ | — | — | ✅ | — | — | — | ✅ | — |
+| Raster tiles | `RasterTileProvider` | ✅ | — | ✅ | — | — | ✅ | — | — | — | ✅ | — |
 | Vector tiles | `VectorTileProvider` | ✅ | — | — | ✅ | — | — | — | — | — | — | ✅ |
 | Elevation | `ElevationProvider` | — | ✅ | — | — | — | — | — | — | — | — | — |
 | Isoline | `IsolineProvider` | ✅ | — | ✅ | ✅ | — | — | — | — | — | — | — |
@@ -103,7 +103,7 @@ cargo install everymap-cli
 | Crate | Description |
 |---|---|
 | [`everymap-core`](https://crates.io/crates/everymap-core) ([docs](https://docs.rs/everymap-core)) | Contracts, types, auth, errors, shared client and transport seam |
-| [`everymap-providers-here`](https://crates.io/crates/everymap-providers-here) ([docs](https://docs.rs/everymap-providers-here)) | HERE Technologies — geocoding, routing, traffic, vector tiles, isolines, matching, tour, positioning, attributes, static images |
+| [`everymap-providers-here`](https://crates.io/crates/everymap-providers-here) ([docs](https://docs.rs/everymap-providers-here)) | HERE Technologies — geocoding, routing, traffic, raster tiles, vector tiles, isolines, matching, tour, positioning, attributes, static images |
 | [`everymap-providers-google`](https://crates.io/crates/everymap-providers-google) ([docs](https://docs.rs/everymap-providers-google)) | Google Maps — geocoding, routing, matching, positioning, attributes, static images |
 | [`everymap-providers-tomtom`](https://crates.io/crates/everymap-providers-tomtom) ([docs](https://docs.rs/everymap-providers-tomtom)) | TomTom — geocoding, routing, traffic, raster tiles, isolines, matching, tour, static images |
 | [`everymap-providers-mapbox`](https://crates.io/crates/everymap-providers-mapbox) ([docs](https://docs.rs/everymap-providers-mapbox)) | MapBox — geocoding, routing, vector tiles, isolines, matching, tour, static images |

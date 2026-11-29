@@ -526,7 +526,11 @@ impl ProviderRegistry {
             tour_planner: Box::new(everymap_providers_here::domain::tour::HereTourPlanner::new(
                 client.clone(),
             )),
-            raster_tile_provider: None,
+            raster_tile_provider: Some(Box::new(
+                everymap_providers_here::domain::raster_tiles::HereRasterTileProvider::new(
+                    client.clone(),
+                ),
+            )),
             vector_tile_provider: Some(Box::new(
                 everymap_providers_here::domain::tiling::HereTileProvider::new(client.clone()),
             )),

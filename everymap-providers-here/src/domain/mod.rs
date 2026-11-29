@@ -4,6 +4,7 @@ pub mod imaging;
 pub mod isoline;
 pub mod matching;
 pub mod positioning;
+pub mod raster_tiles;
 pub mod routing;
 pub mod search;
 pub mod tiling;
@@ -25,6 +26,7 @@ pub use positioning::{
     BluetoothBeacon, CellTower, Fallback, HerePositioner, HerePositioningOptions, PositionAltitude,
     PositionLocation, PositioningResponse, RadioType, WlanAccessPoint,
 };
+pub use raster_tiles::HereRasterTileProvider;
 pub use routing::{
     ConsumptionModel, DriverParams, EvParams, FuelParams, HereNotice, HerePlace, HereRoute,
     HereRouteAction, HereRouteApiResponse, HereRouteOptions, HereRouteSection, HereRouteSummary,

@@ -2,6 +2,15 @@
 
 ## [Unreleased]
 
+### Added
+- HERE's Raster Tile API v3 as `HereRasterTileProvider`
+  (`RasterTileProvider`): the documented `{z}/{x}/{y}/{size}/{format}` tile
+  path with `Standard`→`256` and `Retina`→`512`, `Png`→`png` and
+  `Jpeg`→`jpeg`, and the `apiKey` credential applied by the shared client.
+  Its descriptor now declares `RasterTiles`, a committed neutral PNG fixture
+  backs wiremock contract tests that replay it without a live service, and the
+  CLI and benchmark register the provider.
+
 ### Fixed
 - `everymap-cli --verbose` now logs the keyless Photon, OSRM and Valhalla
   requests. `ProviderRegistry::new_photon`, `new_osrm` and `new_valhalla` take
