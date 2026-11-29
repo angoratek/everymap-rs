@@ -482,11 +482,11 @@ impl ProviderRegistry {
             #[cfg(feature = "mapquest")]
             Some(ProviderKind::MapQuest) => Ok(Self::new_mapquest(api_key, verbose)),
             #[cfg(feature = "photon")]
-            Some(ProviderKind::Photon) => Ok(Self::new_photon(api_key)),
+            Some(ProviderKind::Photon) => Ok(Self::new_photon(api_key, verbose)),
             #[cfg(feature = "osrm")]
-            Some(ProviderKind::Osrm) => Ok(Self::new_osrm(api_key)),
+            Some(ProviderKind::Osrm) => Ok(Self::new_osrm(api_key, verbose)),
             #[cfg(feature = "valhalla")]
-            Some(ProviderKind::Valhalla) => Ok(Self::new_valhalla(api_key)),
+            Some(ProviderKind::Valhalla) => Ok(Self::new_valhalla(api_key, verbose)),
             #[cfg(feature = "url-template-raster")]
             Some(ProviderKind::UrlTemplateRaster) => Ok(Self::new_url_template_raster()),
             #[cfg(feature = "url-template-vector")]
@@ -700,14 +700,17 @@ impl ProviderRegistry {
     /// OSRM: routing only. The credential, when given, is the deployment's
     /// base URL; an empty one targets the crate's documented local default.
     #[cfg(feature = "osrm")]
-    fn new_osrm(base_url: String) -> Self {
-        let router = OsrmRouter::new(OsrmProviderConfiguration {
-            base_url: deployment_base_url_or_default(
-                base_url,
-                everymap_providers_osrm::DEFAULT_OSRM_BASE_URL,
-            ),
-            ..Default::default()
-        });
+    fn new_osrm(base_url: String, verbose: bool) -> Self {
+        let router = OsrmRouter::with_verbose(
+            OsrmProviderConfiguration {
+                base_url: deployment_base_url_or_default(
+                    base_url,
+                    everymap_providers_osrm::DEFAULT_OSRM_BASE_URL,
+                ),
+                ..Default::default()
+            },
+            verbose,
+        );
         Self {
             geocoder: Box::new(OsrmUnsupportedGeocoder),
             router: Box::new(router),
@@ -725,14 +728,17 @@ impl ProviderRegistry {
 
     /// Valhalla: routing only, addressed like OSRM.
     #[cfg(feature = "valhalla")]
-    fn new_valhalla(base_url: String) -> Self {
-        let router = ValhallaRouter::new(ValhallaProviderConfiguration {
-            base_url: deployment_base_url_or_default(
-                base_url,
-                everymap_providers_valhalla::DEFAULT_VALHALLA_BASE_URL,
-            ),
-            ..Default::default()
-        });
+    fn new_valhalla(base_url: String, verbose: bool) -> Self {
+        let router = ValhallaRouter::with_verbose(
+            ValhallaProviderConfiguration {
+                base_url: deployment_base_url_or_default(
+                    base_url,
+                    everymap_providers_valhalla::DEFAULT_VALHALLA_BASE_URL,
+                ),
+                ..Default::default()
+            },
+            verbose,
+        );
         Self {
             geocoder: Box::new(ValhallaUnsupportedGeocoder),
             router: Box::new(router),
@@ -751,14 +757,16 @@ impl ProviderRegistry {
     /// Photon: geocoding and reverse geocoding over a deployment root; an
     /// empty credential reaches the public instance.
     #[cfg(feature = "photon")]
-    fn new_photon(base_url: String) -> Self {
-        let client = Arc::new(PhotonClient::new(PhotonProviderConfiguration {
+    fn new_photon(base_url: String, verbose: bool) -> Self {
+        let mut client = PhotonClient::new(PhotonProviderConfiguration {
             base_url: deployment_base_url_or_default(
                 base_url,
                 everymap_providers_photon::DEFAULT_PHOTON_BASE_URL,
             ),
             ..Default::default()
-        }));
+        });
+        client.set_verbose(verbose);
+        let client = Arc::new(client);
         Self {
             geocoder: Box::new(PhotonGeocoder::new(client)),
             router: Box::new(PhotonUnsupportedRouter),

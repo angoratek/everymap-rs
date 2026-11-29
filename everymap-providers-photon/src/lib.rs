@@ -158,6 +158,20 @@ impl PhotonClient {
         }
     }
 
+    /// Enables or disables verbose output (request and response logging to
+    /// stderr).
+    ///
+    /// # Parameters
+    /// - `verbose` — whether each request attempt and its outcome is logged.
+    pub fn set_verbose(&mut self, verbose: bool) {
+        self.inner.set_verbose(verbose);
+    }
+
+    /// Whether verbose output is enabled.
+    pub fn is_verbose(&self) -> bool {
+        self.inner.is_verbose()
+    }
+
     /// Installs the observer that receives this client's request attempts,
     /// replacing any installed earlier.
     ///
