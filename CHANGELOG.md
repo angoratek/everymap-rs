@@ -3,6 +3,12 @@
 ## [Unreleased]
 
 ### Changed
+- Every workflow job carries `timeout-minutes`, so a hung browser download, test
+  run or publish fails in minutes instead of holding a runner for the
+  six-hour default and blocking its concurrency group.
+
+
+### Changed
 - The release gate runs the test suite with the `ci` profile, the same
   no-retry profile the pull-request gate uses, so a flaky test cannot pass a
   tagged release on a retry the pull request would have rejected.
