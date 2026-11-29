@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+### Changed
+- The release gate runs the test suite with the `ci` profile, the same
+  no-retry profile the pull-request gate uses, so a flaky test cannot pass a
+  tagged release on a retry the pull request would have rejected.
+
 ## [0.5.0] — 2026-11-29
 
 ### Added
