@@ -25,21 +25,13 @@
   the provider `live_*` suites are `#[ignore]` behind a required key, so the
   default `cargo test` run never opens an external socket. Route contract tests
   also assert recorded geometry rather than only that a route came back.
-
-### Changed
 - CI skips its run for documentation-only changes (`docs/**`, any markdown
   file, `CHANGELOG.md`, license files): a README edit no longer pays clippy,
   the wasm build and its clippy pass, the full test suite, the three release
   builds, the CLI validation and the browser suite.
-
-
-### Changed
 - Every workflow job carries `timeout-minutes`, so a hung browser download, test
   run or publish fails in minutes instead of holding a runner for the
   six-hour default and blocking its concurrency group.
-
-
-### Changed
 - The release gate runs the test suite with the `ci` profile, the same
   no-retry profile the pull-request gate uses, so a flaky test cannot pass a
   tagged release on a retry the pull request would have rejected.
