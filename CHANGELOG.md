@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+### Fixed
+- `serde_json` is held at 1.0.157, which patches RUSTSEC-2026-0649 (building a
+  `RawValue` from a map skips JSON validation) and RUSTSEC-2026-0650 (a deeply
+  nested `Value` can overflow the stack). Both affect the 1.0.154 release the
+  weekly dependency update had pulled in, which failed the audit gate.
+
 ## [0.6.0] — 2026-11-29
 
 ### Added
